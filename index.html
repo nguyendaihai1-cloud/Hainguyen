@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo IPMSM | Điều khiển động cơ đồng bộ nam châm chìm</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1525;--panel:#132238;--border:#293c54;--muted:#a6b7cd;--text:#f1f5f9;--accent:#36d6ca;--green:#5fdda1;--yellow:#ffc76f;--red:#fb7a7a}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}button,input{font:inherit}button{cursor:pointer;border:1px solid var(--border);color:var(--text);border-radius:8px;background:#1a2b42;padding:9px 14px;font-weight:650}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5;cursor:not-allowed}header{display:flex;gap:22px;align-items:center;justify-content:space-between;padding:20px 28px;border-bottom:1px solid var(--border);background:#101e31}h1{font-size:clamp(21px,2.4vw,32px);margin:0;font-weight:740;letter-spacing:-.6px}header p{color:var(--muted);margin:3px 0 0;font-size:14px}.brand{display:flex;gap:14px;align-items:center}.logo{width:43px;height:43px;border:2px solid var(--accent);border-radius:50%;display:grid;place-items:center;color:var(--accent);font-weight:750;letter-spacing:-.5px;flex-shrink:0}.tag{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);background:#0d1b2e;border-radius:7px;padding:8px 12px;color:var(--muted);white-space:nowrap}.status-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#8c9db4}.running .status-dot{background:var(--green)}.stopping .status-dot{background:var(--yellow)}.header-actions{display:flex;align-items:center;gap:10px}
+main{max-width:1660px;margin:auto;padding:18px 26px 28px}.notice{border-left:3px solid var(--accent);background:#12283b;color:#c7dbea;border-radius:5px;padding:9px 13px;margin-bottom:15px;font-size:13px}.layout{display:grid;grid-template-columns:286px minmax(320px,1fr) minmax(310px,1.08fr);gap:14px;align-items:stretch}.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;min-width:0}.panelhead{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:15px 16px 4px}.panelhead h2,.control h2{font-size:17px;margin:0;font-weight:700}.sub{font-size:13px;color:var(--muted)}.control{padding:16px}.control h2{margin-bottom:16px}.label{display:flex;justify-content:space-between;align-items:center;font-weight:650;margin:12px 0 5px}.value{color:var(--accent);font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--accent);height:24px;margin:0}.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.modes{display:grid;gap:7px;margin-top:8px}.mode{display:flex;align-items:center;text-align:left;gap:10px;padding:11px 10px}.mode.active{border-color:var(--accent);background:#153a42}.mode strong{display:block}.mode small{display:block;color:var(--muted);font-weight:400;font-size:12px}.mode .radio{height:16px;width:16px;border:1.5px solid #8094ad;border-radius:50%;flex-shrink:0}.mode.active .radio{border:4px solid var(--accent)}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:17px}.start{background:#1a806c;border-color:#39b59b}.stop{background:#6a2a35;border-color:#aa5060}.reset{grid-column:1/-1;background:#1a2b42}.mode-info{background:#0f1c2d;padding:11px;border-radius:8px;margin-top:12px;color:var(--muted);font-size:13px;min-height:106px}.mode-info strong{color:var(--text)}.rotor-panel{display:flex;flex-direction:column}.rotor-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:285px;padding:1px 8px 0}.rotor-wrap canvas{width:100%;max-width:450px;height:auto;aspect-ratio:1;display:block}.legend{display:flex;flex-wrap:wrap;gap:6px 13px;justify-content:center;padding:0 12px 12px;color:var(--muted);font-size:12px}.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px}.feedback{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:11px 13px;border-top:1px solid var(--border);text-align:center}.feedback>div{background:#0f1b2b;border-radius:7px;padding:8px 4px;min-width:0}.feedback label{display:block;color:var(--muted);font-size:12px}.feedback b{font-size:15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px;margin-bottom:0}.metric{padding:11px 12px;border:1px solid #2b4058;background:#102035;border-radius:9px}.metric label{display:block;color:#acc0d4;font-size:13px}.metric strong{font-size:clamp(21px,2vw,30px);font-variant-numeric:tabular-nums;display:block;line-height:1.3;margin-top:4px}.metric small{font-size:13px;color:var(--muted);font-weight:400}.chart{margin:0 12px 13px;position:relative}.chart canvas{display:block;width:100%;height:172px;background:#0e1b2d;border-radius:8px}.chart-head{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:7px 0;color:var(--muted);font-size:12px}.chart-head strong{color:var(--text);font-size:14px}.sw{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:3px}.bottom{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-top:14px}.flow{display:flex;align-items:center;gap:7px;padding:14px;flex-wrap:wrap}.node{flex:1;min-width:105px;border:1px solid #38536d;background:#192e46;border-radius:7px;padding:9px 7px;text-align:center;line-height:1.25;font-size:13px;font-weight:650}.node small{display:block;color:var(--muted);font-size:11px;margin-top:5px}.node.active{border-color:var(--accent);background:#12404a}.flow-arrow{color:var(--accent);font-size:20px}.loop{margin:0 14px 14px;padding:9px;background:#102033;border:1px dashed #377279;border-radius:7px;font-size:13px;color:#c3e5e4;display:flex;gap:10px;align-items:center}.loop b{color:var(--accent)}.details{padding:14px 16px}.details summary{cursor:pointer;font-weight:650;font-size:15px;color:var(--accent)}.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;color:var(--muted);margin:12px 0}.params span{display:block;background:#0f1b2b;border-radius:6px;padding:8px}.details p{color:var(--muted);font-size:13px}.details a{color:#74e6df}.formula{color:var(--text);font-family:ui-monospace,Consolas,monospace;font-size:12px;overflow-wrap:anywhere}.hint{font-size:12px;color:var(--muted);margin-top:8px}.warn{color:var(--yellow)}@media(max-width:1100px){.layout{grid-template-columns:250px minmax(310px,1fr)}.readouts{grid-column:1/-1}.readouts .charts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metrics{grid-template-columns:repeat(4,1fr)}.bottom{grid-template-columns:1fr 1fr}}@media(max-width:700px){header{padding:15px;align-items:flex-start}.header-actions{flex-direction:column;align-items:flex-end}.tag{font-size:12px;padding:6px}#full{display:none}.brand{gap:9px}.logo{width:34px;height:34px;font-size:11px}main{padding:12px}.layout,.bottom{grid-template-columns:1fr}.readouts{grid-column:auto}.readouts .charts{display:block}.metrics{grid-template-columns:repeat(2,1fr)}.flow-arrow{display:none}.node{min-width:42%}.rotor-wrap{min-height:250px}.panelhead{padding:13px 13px 3px}.control{padding:14px}}@media print{body{background:white;color:black}.panel{break-inside:avoid}.layout{grid-template-columns:1fr 1fr}.readouts{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">IPM</div><div><h1>Điều khiển động cơ IPMSM</h1><p>Mô hình động cơ đồng bộ nam châm vĩnh cửu chìm · FOC</p></div></div><div class="header-actions"><div class="tag" id="status"><span class="status-dot"></span><b id="statusText">Sẵn sàng</b></div><button id="full" title="Trình chiếu toàn màn hình">Toàn màn hình</button></div></header>
+<main>
+<div class="notice"><b>Mô phỏng giáo dục:</b> tính toán động học và dòng điện theo mô hình IPMSM tuyến tính (d–q, tích phân từ thông αβ), nghịch lưu trung bình. Thông số giả định, không phải dữ liệu đo hoặc phần mềm thiết kế thiết bị thực tế.</div>
+<div class="layout">
+<section class="panel control" aria-label="Bảng điều khiển">
+<h2>Bảng điều khiển</h2>
+<label class="label" for="speed">Tốc độ đặt <span class="value" id="speedVal">1.200 rpm</span></label><input id="speed" type="range" min="0" max="1800" value="1200" step="50"><div class="scale"><span>0 rpm</span><span>1.800 rpm</span></div>
+<label class="label" for="load">Mô-men tải đặt <span class="value" id="loadVal">1,0 N·m</span></label><input id="load" type="range" min="0" max="5" value="1" step=".1"><div class="scale"><span>0 N·m</span><span>5 N·m</span></div>
+<div class="label">Phản hồi vị trí rotor</div>
+<div class="modes" role="group" aria-label="Chọn cách xác định góc rotor">
+<button class="mode" data-mode="hall" aria-pressed="false"><span class="radio"></span><span><strong>Hall</strong><small>6 vùng góc điện</small></span></button>
+<button class="mode active" data-mode="encoder" aria-pressed="true"><span class="radio"></span><span><strong>Encoder</strong><small>Góc trục có độ phân giải cao</small></span></button>
+<button class="mode" data-mode="sensorless" aria-pressed="false"><span class="radio"></span><span><strong>Sensorless</strong><small>Bộ ước lượng từ thông</small></span></button>
+</div>
+<div class="actions"><button id="start" class="start">▶ START</button><button id="stop" class="stop">■ STOP</button><button id="reset" class="reset">↻ RESET</button></div>
+<div class="mode-info" id="modeInfo"></div>
+<p class="hint">Đổi chế độ sẽ dừng và đặt lại trạng thái để so sánh cùng điều kiện ban đầu.</p>
+</section>
+<section class="panel rotor-panel" aria-labelledby="motor-title">
+<div class="panelhead"><h2 id="motor-title">Mặt cắt động cơ IPMSM</h2><span class="sub">4 đôi cực</span></div>
+<div class="rotor-wrap"><canvas id="rotor" width="460" height="460" aria-label="Mặt cắt stator và rotor nam châm chìm 8 cực, có hoạt ảnh quay"></canvas></div>
+<div class="legend"><span><i style="background:#72889d"></i>Lõi thép stator</span><span><i style="background:#344b65"></i>Rotor</span><span><i style="background:#dc6466"></i>Cực N</span><span><i style="background:#3d8de6"></i>Cực S</span><span><i style="background:#e8c579"></i>Dây quấn</span></div>
+<div class="feedback"><div><label>Góc điện thực</label><b id="angleReal">0°</b></div><div><label>Góc phản hồi</label><b id="angleEst">0°</b></div><div><label id="signalLabel">Encoder</label><b id="signal">0 / 4096</b></div></div>
+<div class="hint" style="text-align:center;margin:7px 0 12px">Hình cắt ngang minh họa, chuyển động hiển thị chậm hơn tốc độ thực.</div>
+</section>
+<section class="panel readouts" aria-label="Thông số và đồ thị">
+<div class="panelhead"><h2>Thông số vận hành</h2><span id="timer" class="sub">t = 0,0 s</span></div>
+<div class="metrics">
+<div class="metric"><label>Tốc độ thực tế</label><strong id="rpm">0 <small>rpm</small></strong></div>
+<div class="metric"><label>Mô-men điện từ</label><strong id="torque">0,00 <small>N·m</small></strong></div>
+<div class="metric"><label>Dòng trục d</label><strong id="id">0,00 <small>A</small></strong></div>
+<div class="metric"><label>Dòng trục q</label><strong id="iq">0,00 <small>A</small></strong></div>
+</div>
+<div class="charts">
+<div class="chart"><div class="chart-head"><strong>Đáp ứng tốc độ (rpm)</strong><span><i class="sw" style="background:#36d6ca"></i>Thực <i class="sw" style="background:#ffc76f"></i>Đặt</span></div><canvas id="speedChart" aria-label="Đồ thị tốc độ thực và đặt trong 10 giây gần nhất"></canvas></div>
+<div class="chart"><div class="chart-head"><strong>Dòng điện ba pha (A)</strong><span><i class="sw" style="background:#fb7a7a"></i>U <i class="sw" style="background:#ffc76f"></i>V <i class="sw" style="background:#60a5fa"></i>W</span></div><canvas id="currentChart" aria-label="Đồ thị dòng điện ba pha trong 100 mili giây gần nhất"></canvas></div>
+</div></section>
+</div>
+<div class="bottom">
+<section class="panel"><div class="panelhead"><h2>Luồng điều khiển FOC vòng kín</h2><span class="sub">Mô hình giản lược</span></div>
+<div class="flow"><div class="node">Tốc độ đặt<small>ω*</small></div><span class="flow-arrow">›</span><div class="node">PI tốc độ<small>MTPA: i<sub>d</sub>*, i<sub>q</sub>*</small></div><span class="flow-arrow">›</span><div class="node">PI dòng d–q<small>Điện áp đặt</small></div><span class="flow-arrow">›</span><div class="node">Park ngược<small>Nghịch lưu trung bình</small></div><span class="flow-arrow">›</span><div class="node active">IPMSM<small>Rotor + tải</small></div></div>
+<div class="loop"><b>↶ Phản hồi</b><span id="loopInfo">Encoder cung cấp góc và tốc độ; dòng pha qua Clarke/Park về PI dòng.</span></div></section>
+<section class="panel details"><details><summary>Thông số mô hình, công thức và nguồn kiểm chứng</summary>
+<div class="params"><span>p = 4 đôi cực</span><span>Vdc = 300 V</span><span>Rₛ = 0,35 Ω</span><span>Ld = 2,8 mH</span><span>Lq = 4,5 mH</span><span>ψₘ = 0,065 Wb</span><span>J = 0,003 kg·m²</span><span>Imax = 18 A (đỉnh)</span></div>
+<p>Tất cả là thông số giả định cho demo. B = 0,0003 N·m·s/rad. Giới hạn điện áp pha vector: Vdc/√3. Không mô phỏng đóng cắt MOSFET, bão hòa từ, yếu từ, nhiễu, tổn hao sắt hoặc phần cứng HFI/SMO.</p>
+<div class="formula">v_d = Rₛ i_d + Ld·d(i_d)/dt − ωₑ Lq i_q<br>v_q = Rₛ i_q + Lq·d(i_q)/dt + ωₑ(Ld i_d + ψₘ)<br>Tₑ = 3/2·p[ψₘ i_q + (Ld − Lq)i_d i_q]<br>J·dωₘ/dt = Tₑ − Tải − Bωₘ<br>ωₑ = pωₘ</div>
+<p>Sensorless: tích phân vαβ − Rₛiαβ để ước lượng từ thông stator, trừ Lq·iαβ để nhận từ thông tác dụng. Giả định biết từ thông ban đầu, thông số đúng và phép đo lý tưởng. Không đại diện cho khả năng khởi động thực tế từ đứng yên.</p>
+<p><b>Nguồn:</b> <a href="https://www.mathworks.com/help/simscape-electrical/ref/pmsm.html" target="_blank" rel="noopener">MathWorks – PMSM equations</a> · <a href="https://www.mathworks.com/help/mcb/gs/foc-pmsm-using-hall-sensor-example.html" target="_blank" rel="noopener">FOC dùng Hall</a> · <a href="https://www.mathworks.com/help/mcb/ref/mtpacontrolreference.html" target="_blank" rel="noopener">MTPA</a> · <a href="https://www.mathworks.com/help/mcb/gs/sensorless-foc-pmsm-smo-fo.html" target="_blank" rel="noopener">Sensorless FOC</a>.</p></details>
+<div class="hint">Thao tác: START, thay đổi tốc độ, tăng tải, STOP. Đổi chế độ và lặp để quan sát các tín hiệu góc. Dùng nút toàn màn hình khi trình chiếu.</div>
+</section>
+</div>
+</main>
+<script>
+"use strict";
+const tau=Math.PI*2, rpmPerRad=60/tau, clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), wrap=x=>((x%tau)+tau)%tau, diff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b)), lerp=(a,b,u)=>a+(b-a)*u;
+const motor={p:4,R:.35,Ld:.0028,Lq:.0045,psi:.065,J:.003,B:.0003,Vdc:300,Imax:18,dt:.0001};
+const initTheta=.15;
+function init(mode="encoder"){
+ return {mode,t:0,run:false,cmd:0,id:0,iq:0,w:0,theta:initTheta,visual:0,te:0,spI:0,diI:0,qiI:0,est:mode==="hall"?Math.PI/6:mode==="encoder"?quantEnc(initTheta):initTheta,prevEst:mode==="hall"?Math.PI/6:mode==="encoder"?quantEnc(initTheta):initTheta,west:0,hSector:0,hLast:0,hEdges:0,hVel:0,fa:motor.psi*Math.cos(initTheta),fb:motor.psi*Math.sin(initTheta),plantFa:motor.psi*Math.cos(initTheta),plantFb:motor.psi*Math.sin(initTheta),ia:0,ib:0,ic:0,vAlpha:0,vBeta:0,refD:0,refQ:0,voltageLimited:false};
+}
+const quantEnc=theta=>Math.round(theta/motor.p/tau*4096)/4096*tau*motor.p;
+function currents(s){const c=Math.cos(s.theta),sn=Math.sin(s.theta);return [s.id*c-s.iq*sn,s.id*sn+s.iq*c];}
+function estimate(s,dt){
+ const m=motor, actual=wrap(s.theta);
+ if(s.mode==="encoder"){
+  s.est=wrap(quantEnc(s.theta));
+  const v=diff(s.est,s.prevEst)/dt/m.p;
+  s.west+=clamp(dt/.018,0,1)*(v-s.west);
+ }else if(s.mode==="hall"){
+  const sector=Math.floor(actual/(tau/6));
+  if(sector!==s.hSector){
+   const dir=((sector-s.hSector+6)%6===5)?-1:1;
+   const elapsed=s.t-s.hLast;
+   if(s.hEdges>0&&elapsed>.0001){let vel=dir*(tau/6)/elapsed;s.hVel=clamp(vel,-1600,1600);}
+   else if(elapsed>.0001)s.hVel=dir*(tau/12)/elapsed;
+   s.hEdges++;s.hLast=s.t;s.hSector=sector;
+   s.est=wrap((sector+(dir<0?1:0))*tau/6);
+  }else{
+   let center=(sector+.5)*tau/6;
+   s.est=wrap(center+clamp(diff(s.est+s.hVel*dt,center),-tau/12,tau/12));
+   if(s.t-s.hLast>Math.max(.075,3*(tau/6)/Math.max(1,Math.abs(s.hVel))))s.hVel*=1-dt/.025;
+  }
+  s.west+=clamp(dt/.025,0,1)*(s.hVel/m.p-s.west);
+ }else{
+  const [ia,ib]=currents(s);
+  const ax=s.fa-m.Lq*ia, ay=s.fb-m.Lq*ib;
+  s.est=wrap(Math.atan2(ay,ax));
+  const v=diff(s.est,s.prevEst)/dt/m.p;
+  s.west+=clamp(dt/.018,0,1)*(v-s.west);
+ }
+ s.prevEst=s.est;
+}
+function step(s,targetRpm,load,dt=motor.dt){
+ const m=motor;
+ estimate(s,dt);
+ // Outer PI uses measured/estimated speed; command ramp prevents unrealistic instantaneous speed changes.
+ const ref=(s.run?targetRpm:0)/rpmPerRad;
+ s.cmd+=clamp(ref-s.cmd,-1000/rpmPerRad*dt,1000/rpmPerRad*dt);
+ const err=s.cmd-s.west, raw=.17*err+s.spI;
+ let im=clamp(raw,-m.Imax,m.Imax);
+ s.spI=clamp(s.spI+dt*(3.2*err+45*(im-raw)),-m.Imax,m.Imax);
+ const D=m.Lq-m.Ld, mag=Math.abs(im);
+ // MTPA for constant Ld,Lq and peak current magnitude; iq sign follows torque request.
+ s.refD=m.psi/(4*D)-Math.sqrt(m.psi*m.psi/(16*D*D)+mag*mag/2);
+ s.refQ=Math.sign(im)*Math.sqrt(Math.max(0,mag*mag-s.refD*s.refD));
+ const [a,b]=currents(s), ce=Math.cos(s.est),se=Math.sin(s.est);
+ const idHat=a*ce+b*se,iqHat=-a*se+b*ce,wehat=m.p*s.west;
+ const ed=s.refD-idHat,eq=s.refQ-iqHat;
+ let vd=m.Ld*650*ed+s.diI-wehat*m.Lq*iqHat;
+ let vq=m.Lq*650*eq+s.qiI+wehat*(m.Ld*idHat+m.psi);
+ const maxV=m.Vdc/Math.sqrt(3),vmag=Math.hypot(vd,vq),limit=Math.min(1,maxV/Math.max(vmag,.001));
+ s.voltageLimited=limit<.999;
+ s.diI=clamp(s.diI+dt*(m.R*650*ed+250*(limit*vd-vd)),-maxV,maxV);
+ s.qiI=clamp(s.qiI+dt*(m.R*650*eq+250*(limit*vq-vq)),-maxV,maxV);
+ vd*=limit;vq*=limit;
+ const va=vd*ce-vq*se,vb=vd*se+vq*ce;
+ // Integrate the physical stator flux in the stationary alpha-beta frame.
+ // The dq flux-current algebra is equivalent to the stated voltage equations.
+ s.te=1.5*m.p*(m.psi*s.iq+(m.Ld-m.Lq)*s.id*s.iq);
+ const tl=load*Math.tanh(s.w/1.2);
+ s.w+=dt*(s.te-tl-m.B*s.w)/m.J;
+ s.theta+=dt*m.p*s.w;
+ s.plantFa+=dt*(va-m.R*a);s.plantFb+=dt*(vb-m.R*b);
+ const ct=Math.cos(s.theta),st=Math.sin(s.theta);
+ s.id=(s.plantFa*ct+s.plantFb*st-m.psi)/m.Ld;
+ s.iq=(-s.plantFa*st+s.plantFb*ct)/m.Lq;
+ s.te=1.5*m.p*(m.psi*s.iq+(m.Ld-m.Lq)*s.id*s.iq);
+ s.t+=dt;
+ const [aa,bb]=currents(s);
+ // Independent ideal voltage-model stator flux estimator; initial flux is assumed known.
+ s.fa+=dt*(va-m.R*a);s.fb+=dt*(vb-m.R*b);
+ s.ia=aa;s.ib=-.5*aa+Math.sqrt(3)/2*bb;s.ic=-.5*aa-Math.sqrt(3)/2*bb;
+ s.vAlpha=va;s.vBeta=vb;
+ return s;
+}
+globalThis.IPMSMDemo={motor,init,step,currents,diff,wrap};
+if(typeof document!=="undefined"){
+const $=id=>document.getElementById(id), vn=(x,d=0)=>Number.isFinite(x)?x.toLocaleString("vi-VN",{minimumFractionDigits:d,maximumFractionDigits:d}):"—";
+const modeDescriptions={
+ encoder:["Encoder gia tăng","Góc trục lượng tử hóa 4096 mức/vòng. Bộ điều khiển dùng góc điện p·θₘ và tốc độ suy ra từ sự thay đổi góc.","Encoder cung cấp góc và tốc độ; dòng pha qua Clarke/Park về PI dòng."],
+ hall:["Hall số","Mỗi vòng điện chia 6 sector, 60° điện/sector. Demo nội suy giữa các cạnh; mã Hall hiển thị chỉ là quy ước minh họa.","Hall xác định sector và tốc độ từ các cạnh; nội suy góc, đưa vào phép Park."],
+ sensorless:["Observer từ thông","Ước lượng góc từ điện áp và dòng. Giả định từ thông ban đầu đã biết, phép đo lý tưởng. Không triển khai HFI, SMO hay khởi động thực tế.","Observer lấy vαβ và iαβ, ước lượng từ thông rotor và góc; không lấy tín hiệu encoder/Hall."]
+};
+let state=init(),speedHistory=[],currentHistory=[],sample=0,csample=0,last=performance.now(),acc=0,viewAngle=0;
+const speedInput=$("speed"),loadInput=$("load");
+function labels(){ $("speedVal").textContent=vn(+speedInput.value)+" rpm";$("loadVal").textContent=vn(+loadInput.value,1)+" N·m"; }
+speedInput.addEventListener("input",labels);loadInput.addEventListener("input",labels);
+function modeUI(){
+ document.querySelectorAll(".mode").forEach(b=>{b.classList.toggle("active",b.dataset.mode===state.mode);b.setAttribute("aria-pressed",String(b.dataset.mode===state.mode));});
+ const a=modeDescriptions[state.mode];$("modeInfo").innerHTML="<strong>"+a[0]+"</strong><br>"+a[1];$("loopInfo").textContent=a[2];
+}
+function reset(mode=state.mode){state=init(mode);speedHistory=[];currentHistory=[];sample=0;csample=0;viewAngle=0;acc=0;modeUI();draw();}
+document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>{if(state.mode!==b.dataset.mode)reset(b.dataset.mode)}));
+$("start").addEventListener("click",()=>{state.run=true;});$("stop").addEventListener("click",()=>{state.run=false;});$("reset").addEventListener("click",()=>reset());
+$("full").addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch(e){$("full").textContent="Dùng F11 trên máy tính";}});
+document.addEventListener("fullscreenchange",()=>{$("full").textContent=document.fullscreenElement?"Thoát toàn màn hình":"Toàn màn hình"});
+const rotor=$("rotor"),rc=rotor.getContext("2d");
+function circle(c,x,y,r,fill,stroke=null,width=1){c.beginPath();c.arc(x,y,r,0,tau);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}}
+function drawRotor(){
+ const c=rc,W=rotor.width,H=rotor.height,x=W/2,y=H/2;
+ c.clearRect(0,0,W,H);c.save();c.translate(x,y);
+ circle(c,0,0,203,"#162b42","#29465c",2);circle(c,0,0,190,"#71879d","#9aafc0",2);circle(c,0,0,151,"#102036");
+ // 24 stator slots with copper windings; current colors illustrate three phase groups, without a winding-layout claim.
+ const phaseColors=["#fb7a7a","#ffc76f","#60a5fa"],amps=[state.ia,state.ib,state.ic];
+ for(let j=0;j<24;j++){c.save();c.rotate(j*tau/24);c.fillStyle="#556c83";c.fillRect(-10,-179,20,39);c.fillStyle="#d7ab61";c.fillRect(-7,-177,14,25);const p=j%3;c.globalAlpha=.23+.7*Math.min(Math.abs(amps[p])/motor.Imax,1);c.fillStyle=phaseColors[p];c.fillRect(-7,-177,14,25);c.restore();}
+ circle(c,0,0,138,"#344b65","#7893b0",2);circle(c,0,0,145,null,"#4dc6cf",1.2);
+ c.save();c.rotate(viewAngle);
+ // Eight conceptual magnet pockets completely within the rotor.
+ for(let k=0;k<8;k++){
+  c.save();c.rotate(k*tau/8);c.fillStyle="#15283e";c.beginPath();c.roundRect(-32,-123,64,34,5);c.fill();
+  c.fillStyle=k%2?"#3d8de6":"#dc6466";c.beginPath();c.roundRect(-27,-119,54,26,3);c.fill();
+  c.fillStyle="#fff";c.font="bold 14px system-ui";c.textAlign="center";c.textBaseline="middle";c.fillText(k%2?"S":"N",0,-106);
+  c.restore();
+ }
+ circle(c,0,0,43,"#132338","#a2b5c8",2);circle(c,0,0,24,"#748ba0","#a2b5c8",2);
+ c.fillStyle="#b7cfdd";c.fillRect(-5,-12,10,24);c.restore();
+ if(state.mode==="hall"){
+  const code=[1,5,4,6,2,3][state.hSector],ang=[-Math.PI/2,-Math.PI/2+tau/3,-Math.PI/2+2*tau/3];
+  ang.forEach((a,j)=>{const hx=Math.cos(a)*204,hy=Math.sin(a)*204;circle(c,hx,hy,12,(code&(1<<j))?"#ffce6f":"#43556a","#12203a",1.5);c.fillStyle="#fff";c.font="bold 10px system-ui";c.textAlign="center";c.textBaseline="middle";c.fillText("H"+(j+1),hx,hy);});
+ }
+ if(state.mode==="encoder"){c.save();c.rotate(viewAngle);c.strokeStyle="#75e3da";c.lineWidth=2;for(let i=0;i<24;i++){c.rotate(tau/24);c.beginPath();c.moveTo(0,-33);c.lineTo(0,-38);c.stroke();}c.restore();}
+ c.restore();
+}
+function graph(canvas,data,series,xrange,ymin,ymax,ticks,xunit){
+ const dpr=Math.min(window.devicePixelRatio||1,2),r=canvas.getBoundingClientRect(),w=Math.max(220,r.width),h=Math.max(145,r.height);
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
+ const c=canvas.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+ const l=41,rr=10,t=9,b=23,gw=w-l-rr,gh=h-t-b,xmax=Math.max(xrange,state.t),xmin=xmax-xrange;
+ c.font="11px system-ui";c.textAlign="right";c.textBaseline="middle";c.strokeStyle="#263b52";c.lineWidth=1;
+ const y=v=>t+(ymax-v)/(ymax-ymin)*gh,x=v=>l+(v-xmin)/xrange*gw;
+ ticks.forEach(v=>{const yy=y(v);c.beginPath();c.moveTo(l,yy);c.lineTo(w-rr,yy);c.stroke();c.fillStyle="#a6b7cd";c.fillText(vn(v),l-5,yy)});
+ for(let i=0;i<=4;i++){let xx=l+gw*i/4;c.beginPath();c.moveTo(xx,t);c.lineTo(xx,h-b);c.stroke();c.textAlign="center";c.fillStyle="#a6b7cd";let sec=xmin+xrange*i/4;c.fillText(xunit==="ms"?vn((sec-xmax)*1000):vn(sec,1),xx,h-10);}
+ c.save();c.beginPath();c.rect(l,t,gw,gh);c.clip();
+ series.forEach(z=>{c.beginPath();c.strokeStyle=z.color;c.lineWidth=z.width||1.65;c.setLineDash(z.dash||[]);let started=false;data.forEach(v=>{if(v.t<xmin-.003||v.t>xmax)return;let xx=x(v.t),yy=y(v[z.key]);if(!started){c.moveTo(xx,yy);started=true}else c.lineTo(xx,yy)});c.stroke();});c.restore();
+}
+function show(id,x,unit,d=0){$(id).innerHTML=vn(x,d)+" <small>"+unit+"</small>";}
+function updateUI(){
+ let active=state.run,braking=!active&&(Math.abs(state.w*rpmPerRad)>8||Math.abs(state.cmd*rpmPerRad)>3);
+ $("status").className="tag "+(active?"running":braking?"stopping":"");$("statusText").textContent=active?"Đang chạy":braking?"Đang giảm tốc":"Sẵn sàng";
+ $("timer").textContent="t = "+vn(state.t,1)+" s";show("rpm",state.w*rpmPerRad,"rpm");show("torque",state.te,"N·m",2);show("id",state.id,"A",2);show("iq",state.iq,"A",2);
+ $("angleReal").textContent=vn(wrap(state.theta)*180/Math.PI,1)+"°";$("angleEst").textContent=vn(wrap(state.est)*180/Math.PI,1)+"°";
+ const sig=$("signal"),sl=$("signalLabel");
+ if(state.mode==="hall"){sl.textContent="Hall H3 H2 H1";sig.textContent=[1,5,4,6,2,3][state.hSector].toString(2).padStart(3,"0");}
+ else if(state.mode==="encoder"){sl.textContent="Đếm xung/vòng";sig.textContent=(((Math.round(state.theta/motor.p/tau*4096)%4096)+4096)%4096)+" / 4096";}
+ else {sl.textContent="Sai số góc";sig.textContent=vn(diff(state.est,state.theta)*180/Math.PI,1)+"°";}
+}
+function draw(){
+ updateUI();drawRotor();
+ graph($("speedChart"),speedHistory,[{key:"set",color:"#ffc76f",dash:[5,4]},{key:"rpm",color:"#36d6ca",width:2.5}],10,-200,2000,[0,500,1000,1500,2000],"s");
+ const max=Math.max(6,Math.ceil(Math.max(...currentHistory.map(a=>Math.max(Math.abs(a.a),Math.abs(a.b),Math.abs(a.c))),1)/5)*5);
+ graph($("currentChart"),currentHistory,[{key:"a",color:"#fb7a7a"},{key:"b",color:"#ffc76f"},{key:"c",color:"#60a5fa"}],.1,-max,max,[-max,0,max],"ms");
+}
+function frame(now){
+ let elapsed=Math.min(.06,Math.max(0,(now-last)/1000));last=now;acc+=elapsed;let target=+speedInput.value,load=+loadInput.value;
+ if(state.run||Math.abs(state.w)>0.05||Math.abs(state.cmd)>0.05||state.t>0){
+  while(acc>=motor.dt){
+   step(state,target,load);acc-=motor.dt;
+   if(state.t-sample>=.04){sample=state.t;speedHistory.push({t:state.t,set:state.run?target:0,rpm:state.w*rpmPerRad});while(speedHistory.length>260)speedHistory.shift();}
+   if(state.t-csample>=.0005){csample=state.t;currentHistory.push({t:state.t,a:state.ia,b:state.ib,c:state.ic});while(currentHistory.length>220)currentHistory.shift();}
+  }
+  viewAngle=wrap(viewAngle+state.w*elapsed*.055);
+ }else{acc=0;}
+ draw();requestAnimationFrame(frame);
+}
+labels();modeUI();draw();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

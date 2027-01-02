@@ -18,7 +18,7 @@ const $=id=>document.getElementById(id), cv=$('view'),c=cv.getContext('2d');
 const W=cv.width,H=cv.height, TAU=2*Math.PI, colors={white:'#eef8fb',muted:'#acc1d1',teal:'#49e0d1',gold:'#ffcd72',red:'#ff827c',blue:'#6ca9ff',grid:'#29475a'};
 const state={scene:0,run:false,speed:1200,load:12,mode:'Encoder',ev:'Kéo',showSPM:false,t:0,phase:0,rpm:0,theta:0,last:0,energized:false};
 const scenes=[
-{title:'Cấu tạo và từ trường quay',intro:'IPMSM có nam châm chìm; mô-men gồm thành phần nam châm và từ trở khi có dòng điều khiển phù hợp.',explain:'Stator đứng yên. Trường cơ bản do dòng ba pha tạo ra quay cùng tốc độ cơ với rotor khi đồng bộ. p = 2 (4 cực); θe = pθm; n = 60f/p. Mũi tên Bₛ và +d chỉ trục một cực đại, không phải đường sức toàn bộ từ trường. Góc lệch 30° điện chỉ minh họa chế độ kéo.'},
+{title:'Cấu tạo và từ trường quay',intro:'IPMSM có nam châm chìm; mô-men gồm thành phần nam châm và từ trở khi có dòng điều khiển phù hợp.',explain:'Rào từ: khoang từ thẩm thấp ở hai đầu nam châm trong rotor, giúp định hướng từ thông và tạo chênh lệch điện cảm d–q. Stator đứng yên. Trường cơ bản do dòng ba pha tạo ra quay cùng tốc độ cơ với rotor khi đồng bộ. p = 2 (4 cực); θe = pθm; n = 60f/p. Mũi tên Bₛ và +d chỉ trục một cực đại, không phải đường sức toàn bộ từ trường. Góc lệch 30° điện chỉ minh họa chế độ kéo.'},
 {title:'Điều khiển vector FOC',intro:'Clarke và Park chuyển dòng ba pha về hai thành phần d–q để bộ điều khiển xử lý.',explain:'Điểm xác lập giả định: p=2, ψPM=0,45 Wb, Ld=8 mH, Lq=18 mH, Rs=0,2 Ω; giới hạn dòng đỉnh 45 A, điện áp pha đỉnh 220 V. Tính tổ hợp dòng nhỏ nhất đáp ứng mô-men đặt và giới hạn điện áp (MTPA/yếu từ); không mô phỏng bộ PI thực. Te = 1,5p[ψPM·iq + (Ld−Lq)·id·iq].'},
 {title:'Xác định vị trí rotor',intro:'FOC cần góc điện rotor; có thể đo bằng cảm biến hoặc ước lượng từ tín hiệu điện.',explain:'Hall chia 360° điện thành 6 vùng, mỗi vùng 60° điện (30° cơ với p=2). Encoder xung A/B lệch 90° theo chu kỳ xung; Z là mốc, cần xác lập offset. Resolver một tốc độ cho sin/cos góc cơ. Sensorless dùng tín hiệu điện để ước lượng góc; sức điện động phản kháng yếu khi tốc độ thấp, HFI có thể hỗ trợ IPMSM. Chỉ minh họa tín hiệu, không triển khai bộ quan sát hoặc vòng điều khiển.'},
 {title:'IPMSM trong xe điện',intro:'Pin cấp điện qua nghịch lưu để tạo mô-men kéo; khi hãm tái sinh, dòng năng lượng có thể đảo chiều.',explain:'Kéo: Te·ωm > 0. Hãm: Te·ωm < 0 khi rotor còn quay. Khi về 0 rpm, công suất cơ bằng 0, không còn tái sinh. Demo bỏ qua tổn hao và giả định pin cho phép nhận năng lượng; thực tế còn giới hạn BMS, điện áp, nhiệt độ và phanh ma sát. Tốc độ hãm giảm theo quán tính quy đổi giả định.'}
@@ -61,7 +61,17 @@ function drawMotor(){
  text('STATOR (đứng yên)',44,122,20);line(240,125,260,171,colors.muted,2);
  text('ROTOR (quay)',360,615,22,colors.white,'center');line(360,590,360,535,colors.muted,2);
  text('Khe hở không khí',42,655,18,colors.muted);line(223,652,244,501,colors.muted,2);
- text('Rào từ: vùng tối đầu nam châm',455,658,17,colors.muted,'center');
+ // Track the centre of one air-filled end barrier nearest the upper-right callout.
+ const rBar=220*.74,rad=rBar*.60,off=rBar*.49*.575;
+ let bx=0,by=0,best=Infinity;
+ for(let k=0;k<4;k++)for(const side of [-1,1]){
+   const t=a+k*Math.PI/2,tx=360+rad*Math.cos(t)-side*off*Math.sin(t),ty=368+rad*Math.sin(t)+side*off*Math.cos(t);
+   const d=(tx-588)**2+(ty-146)**2;if(d<best){best=d;bx=tx;by=ty}
+ }
+ text('RÀO TỪ',605,122,22,colors.gold,'right');
+ arrow(563,140,bx,by,colors.gold,2.5);
+ circle(bx,by,4,colors.gold,'#172f42',2);
+ text('Vùng tối ở hai đầu nam châm',605,655,17,colors.gold,'right');
  box(655,145,418,465);text('Ba pha stator',680,178,25);
  const cs=['#ec8c71','#6ca9ff','#64e0bd'];for(let j=0;j<3;j++){text(['U','V','W'][j],680,234+j*49,22,cs[j]);const v=state.energized?Math.cos(state.phase+Math.PI/6-j*TAU/3):0;line(735,234+j*49,1038,234+j*49,'#304e61',9);line(886,234+j*49,886+140*v,234+j*49,cs[j],8);line(886,224+j*49,886,244+j*49,colors.muted,1)}
  arrow(680,400,725,400,colors.teal,4);text('Bₛ: trục từ trường quay stator',738,400,18,colors.teal);
